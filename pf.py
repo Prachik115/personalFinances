@@ -152,6 +152,8 @@ income = df[df["Type"] == "Income"]["Amount"].sum()
 expense = df[df["Type"] == "Expense"]["Amount"].sum()
 savings = income - expense
 
+expense_df = df[df["Type"] == "Expense"]
+
 col1, col2 = st.columns(2)
 
 with col1:
@@ -188,6 +190,106 @@ with col2:
     ax.axis("equal")
 
     st.pyplot(fig)
+
+st.divider()
+
+st.subheader("🤖 AI Finance Assistant")
+
+question = st.text_input("Ask me about your finances")
+
+if question:
+
+    q = question.lower()
+
+    if "income" or "salary" or "wage" in q:
+        st.success(f"💰 Total Income: ₹{income:,.2f}")
+
+    elif "expense" or "spending" or "expenditure" in q:
+        st.success(f"💸 Total Expense: ₹{expense:,.2f}")
+
+    elif "saving" or "savings" or "save" in q:
+        st.success(f"🏦 Savings: ₹{savings:,.2f}")
+
+    elif "recent transaction" or "latest transaction" or "most recent transaction" in q:
+
+        if not df.empty:
+            recent = df.sort_values("Date", ascending=False).head(1)
+            st.write("### 🕒 Recent Transactions")
+            st.dataframe(
+            recent[["Date", "Type", "Category", "Amount"]],
+            use_container_width=True)
+        else:
+            st.info("No transactions found.")
+
+    elif "highest expense" or "most expensive" or "largest expense" or "maximum expense" in q:
+
+        if not expense_df.empty:
+
+            highest = expense_df.groupby("Category")["Amount"].sum()
+
+            st.success(
+                f"Highest spending category is {highest.idxmax()} (₹{highest.max():,.2f})"
+            )
+
+    elif "highest income" in q:
+
+        income_df = df[df["Type"]=="Income"]
+
+        if not income_df.empty:
+
+            row = income_df.loc[income_df["Amount"].idxmax()]
+
+            st.success(
+                f"Highest income ₹{row['Amount']:,.2f}"
+            )
+
+    elif "largest transaction" in q:
+
+        row = df.loc[df["Amount"].idxmax()]
+
+        st.success(
+            f"Largest transaction was ₹{row['Amount']:,.2f}"
+        )
+
+    elif "food" in q:
+
+        food = expense_df[
+            expense_df["Category"].str.lower()=="food"
+        ]["Amount"].sum()
+
+        st.success(f"Food Expense ₹{food:,.2f}")
+
+    elif "shopping" in q:
+
+        shop = expense_df[
+            expense_df["Category"].str.lower()=="shopping"
+        ]["Amount"].sum()
+
+        st.success(f"Shopping Expense ₹{shop:,.2f}")
+
+    elif "average expense" in q:
+
+        st.success(
+            f"Average Expense ₹{expense_df['Amount'].mean():,.2f}"
+        )
+
+    elif "transactions" or "transaction" in q:
+
+        st.success(f"Total Transactions: {len(df)}")
+
+    elif "advice" in q:
+
+        if savings < 0:
+            st.error("⚠️ You are spending more than you earn.")
+
+        elif savings < income*0.2:
+            st.warning("💡 Try saving at least 20% of your income.")
+
+        else:
+            st.success("🎉 Excellent! Your savings are healthy.")
+
+    else:
+        st.info("🤖 Sorry! I don't understand that question.")
 
 st.divider()
 
