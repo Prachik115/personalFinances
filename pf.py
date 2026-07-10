@@ -195,22 +195,22 @@ st.divider()
 
 st.subheader("🤖 AI Finance Assistant")
 
-question = st.text_input("Ask me about your finances")
+question = st.text_input("Ask me about your finances in one word or a short phrase: ")
 
 if question:
 
     q = question.lower()
 
-    if "income" or "salary" or "wage" in q:
+    if "income" in q:
         st.success(f"💰 Total Income: ₹{income:,.2f}")
 
-    elif "expense" or "spending" or "expenditure" in q:
+    elif "expense"in q:
         st.success(f"💸 Total Expense: ₹{expense:,.2f}")
 
-    elif "saving" or "savings" or "save" in q:
+    elif "saving"  in q:
         st.success(f"🏦 Savings: ₹{savings:,.2f}")
 
-    elif "recent transaction" or "latest transaction" or "most recent transaction" in q:
+    elif "recent transaction" in q:
 
         if not df.empty:
             recent = df.sort_values("Date", ascending=False).head(1)
@@ -221,7 +221,7 @@ if question:
         else:
             st.info("No transactions found.")
 
-    elif "highest expense" or "most expensive" or "largest expense" or "maximum expense" in q:
+    elif "highest expense" in q:
 
         if not expense_df.empty:
 
